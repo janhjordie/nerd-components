@@ -1,5 +1,6 @@
 @namespace TheNerdCollective.MudComponents.MudSwiper
 @using MudBlazor
+@using TheNerdCollective.MudComponents.Shared
 @typeparam TSlide
 @implements IAsyncDisposable
 @inject IJSRuntime JS
@@ -16,7 +17,7 @@
                     }
                     else
                     {
-                        @slide.ToString()
+                        @(slide?.ToString() ?? string.Empty)
                     }
                 </div>
             }
@@ -157,8 +158,12 @@
         {
             try
             {
-                module = await JS.InvokeAsync<IJSObjectReference>(
+                module = await NerdJsInterop.InvokeAsync<IJSObjectReference>(JS,
                     "import", "./_content/TheNerdCollective.MudComponents.MudSwiper/js/mudswiper.js");
+                if (module is null)
+                {
+                    return;
+                }
 
                 swiperInstance = await module.InvokeAsync<IJSObjectReference>(
                     "initSwiper", SwiperElement, new
@@ -189,7 +194,10 @@
                         onReachBeginning = DotNetObjectReference.Create(this)
                     });
             }
-            catch (Exception ex)
+            catch (JSDisconnectedException)
+            {
+            }
+            catch (JSException ex)
             {
                 Console.Error.WriteLine($"Error initializing Swiper: {ex.Message}");
             }
@@ -215,11 +223,23 @@
     /// </summary>
     public async Task<int> GetCurrentSlideAsync()
     {
-        if (swiperInstance != null)
+        if (swiperInstance is null)
+        {
+            return 0;
+        }
+
+        try
         {
             return await swiperInstance.InvokeAsync<int>("getActiveIndex");
         }
-        return 0;
+        catch (JSDisconnectedException)
+        {
+            return 0;
+        }
+        catch (JSException)
+        {
+            return 0;
+        }
     }
 
     /// <summary>
@@ -227,9 +247,18 @@
     /// </summary>
     public async Task GoToSlideAsync(int index)
     {
-        if (swiperInstance != null)
+        if (swiperInstance is not null)
         {
-            await swiperInstance.InvokeAsync<object>("goToSlide", index);
+            try
+            {
+                await swiperInstance.InvokeVoidAsync("goToSlide", index);
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+            catch (JSException)
+            {
+            }
         }
     }
 
@@ -238,9 +267,18 @@
     /// </summary>
     public async Task NextSlideAsync()
     {
-        if (swiperInstance != null)
+        if (swiperInstance is not null)
         {
-            await swiperInstance.InvokeAsync<object>("slideNext");
+            try
+            {
+                await swiperInstance.InvokeVoidAsync("slideNext");
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+            catch (JSException)
+            {
+            }
         }
     }
 
@@ -249,9 +287,18 @@
     /// </summary>
     public async Task PreviousSlideAsync()
     {
-        if (swiperInstance != null)
+        if (swiperInstance is not null)
         {
-            await swiperInstance.InvokeAsync<object>("slidePrev");
+            try
+            {
+                await swiperInstance.InvokeVoidAsync("slidePrev");
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+            catch (JSException)
+            {
+            }
         }
     }
 
@@ -281,7 +328,12 @@
             {
                 await module.InvokeVoidAsync("destroySwiper", swiperInstance);
             }
-            catch { }
+            catch (JSDisconnectedException)
+            {
+            }
+            catch (JSException)
+            {
+            }
             await module.DisposeAsync();
         }
     }

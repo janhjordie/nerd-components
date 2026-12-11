@@ -2,6 +2,7 @@
 @using System.Security.Claims
 @using Microsoft.AspNetCore.Components.Authorization
 @using TheNerdCollective.MudComponents.FeatureFeedback
+@implements IDisposable
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Navigation
 
@@ -17,9 +18,22 @@
     private string? _displayName;
     private string _loginUrl = "/account/login?ReturnUrl=%2Ffeature-ideas";
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-        var auth = await AuthStateProvider.GetAuthenticationStateAsync();
+        AuthStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
+        _ = LoadUserFromAuthAsync(AuthStateProvider.GetAuthenticationStateAsync());
+    }
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> authenticationStateTask)
+        => _ = InvokeAsync(async () =>
+        {
+            await LoadUserFromAuthAsync(authenticationStateTask);
+            StateHasChanged();
+        });
+
+    private async Task LoadUserFromAuthAsync(Task<AuthenticationState> authenticationStateTask)
+    {
+        var auth = await authenticationStateTask;
         var user = auth.User;
         if (user.Identity?.IsAuthenticated == true)
         {
@@ -29,7 +43,14 @@
                 ?? user.FindFirstValue("email")
                 ?? "Customer";
         }
+        else
+        {
+            _userId = null;
+            _displayName = null;
+        }
     }
 
     private void GoLogin() => Navigation.NavigateTo(_loginUrl, forceLoad: true);
+
+    public void Dispose() => AuthStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
 }

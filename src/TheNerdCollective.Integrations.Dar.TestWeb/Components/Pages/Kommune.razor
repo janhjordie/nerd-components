@@ -256,7 +256,16 @@
     {
         if (firstRender)
         {
-            _geoModule = await Js.InvokeAsync<IJSObjectReference>("import", "./js/geolocation.js");
+            try
+            {
+                _geoModule = await Js.InvokeAsync<IJSObjectReference>("import", "./js/geolocation.js");
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+            catch (JSException)
+            {
+            }
         }
     }
 

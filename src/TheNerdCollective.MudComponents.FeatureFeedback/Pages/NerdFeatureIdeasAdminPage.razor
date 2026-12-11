@@ -4,6 +4,7 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using TheNerdCollective.Blazor.FeatureFeedback
 @using TheNerdCollective.MudComponents.FeatureFeedback
+@implements IDisposable
 @inject AuthenticationStateProvider AuthStateProvider
 @inject IFeatureFeedbackAdminAccess AdminAccess
 
@@ -28,10 +29,25 @@
     private bool _loading = true;
     private bool _allowed;
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-        var auth = await AuthStateProvider.GetAuthenticationStateAsync();
+        AuthStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
+        _ = LoadAccessAsync(AuthStateProvider.GetAuthenticationStateAsync());
+    }
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> authenticationStateTask)
+        => _ = InvokeAsync(async () =>
+        {
+            await LoadAccessAsync(authenticationStateTask);
+            StateHasChanged();
+        });
+
+    private async Task LoadAccessAsync(Task<AuthenticationState> authenticationStateTask)
+    {
+        var auth = await authenticationStateTask;
         _allowed = await AdminAccess.CanAdministerAsync(auth.User);
         _loading = false;
     }
+
+    public void Dispose() => AuthStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
 }

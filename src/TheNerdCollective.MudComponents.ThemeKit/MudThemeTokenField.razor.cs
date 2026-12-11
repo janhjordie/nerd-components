@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using MudBlazor;
 using MudBlazor.Utilities;
+using TheNerdCollective.MudComponents.Shared;
 using TheNerdCollective.Blazor.ThemeKit;
 
 namespace TheNerdCollective.MudComponents.ThemeKit;
@@ -64,7 +65,7 @@ public partial class MudThemeTokenField
     private async Task CopySwatchHexAsync()
     {
         var hex = GetColor().ToString(MudColorOutputFormats.Hex);
-        await JsRuntime.InvokeVoidAsync("navigator.clipboard.writeText", hex);
+        await NerdJsInterop.InvokeVoidAsync(JsRuntime, "navigator.clipboard.writeText", hex);
         Snackbar.Add($"{Token.Label}: {hex}", Severity.Info, config => config.VisibleStateDuration = 1500);
     }
 }

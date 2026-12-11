@@ -269,7 +269,7 @@ public partial class NerdDesignTokensCatalog : IDisposable
                 _activeTabIndex = 0;
                 if (!string.IsNullOrWhiteSpace(navigation.AnchorId))
                 {
-                    await Js.InvokeVoidAsync("nerdShared.scrollToElement", navigation.AnchorId);
+                    await NerdJsInterop.InvokeVoidAsync(Js, "nerdShared.scrollToElement", navigation.AnchorId);
                 }
                 break;
             case NerdTokenTreeTargetKind.Recipe:
@@ -293,15 +293,13 @@ public partial class NerdDesignTokensCatalog : IDisposable
                 _activeTabIndex = 0;
                 if (!string.IsNullOrWhiteSpace(navigation.AnchorId))
                 {
-                    await Js.InvokeVoidAsync("nerdShared.scrollToElement", navigation.AnchorId);
+                    await NerdJsInterop.InvokeVoidAsync(Js, "nerdShared.scrollToElement", navigation.AnchorId);
                 }
                 break;
             case NerdTokenTreeTargetKind.ThemeSet:
                 await OnThemeSetChanged(navigation.TargetId);
                 break;
         }
-
-        StateHasChanged();
     }
 
     private Task OnThemeSetChanged(string themeSetId)
@@ -320,7 +318,6 @@ public partial class NerdDesignTokensCatalog : IDisposable
         _dualPreview = string.IsNullOrWhiteSpace(_activeThemeSet);
         TokenCss.Update(Options);
         RefreshCatalogState();
-        StateHasChanged();
         return Task.CompletedTask;
     }
 

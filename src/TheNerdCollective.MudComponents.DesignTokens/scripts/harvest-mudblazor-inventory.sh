@@ -36,10 +36,10 @@ dotnet test "$TESTS" --filter "$HARVEST_FILTER" --nologo -v q
 
 dotnet test "$TESTS" --filter "FullyQualifiedName~NerdMudInventoryRuleTableTests.WriteGeneratedArtifacts_updates_committed_markdown" --nologo -v q
 
-if [[ -f "$ROOT/bin/Debug/net10.0/reference/mudblazor/${VERSION}/generated-rule-table.md" ]]; then
-  cp "$ROOT/bin/Debug/net10.0/reference/mudblazor/${VERSION}/generated-rule-table.md" "$RULE_TABLE"
-elif [[ -f "$ROOT/../../tests/TheNerdCollective.MudComponents.DesignTokens.Tests/bin/Debug/net10.0/reference/mudblazor/${VERSION}/generated-rule-table.md" ]]; then
-  cp "$ROOT/../../tests/TheNerdCollective.MudComponents.DesignTokens.Tests/bin/Debug/net10.0/reference/mudblazor/${VERSION}/generated-rule-table.md" "$RULE_TABLE"
+if [[ -f "$ROOT/bin/Debug/net11.0/reference/mudblazor/${VERSION}/generated-rule-table.md" ]]; then
+  cp "$ROOT/bin/Debug/net11.0/reference/mudblazor/${VERSION}/generated-rule-table.md" "$RULE_TABLE"
+elif [[ -f "$ROOT/../../tests/TheNerdCollective.MudComponents.DesignTokens.Tests/bin/Debug/net11.0/reference/mudblazor/${VERSION}/generated-rule-table.md" ]]; then
+  cp "$ROOT/../../tests/TheNerdCollective.MudComponents.DesignTokens.Tests/bin/Debug/net11.0/reference/mudblazor/${VERSION}/generated-rule-table.md" "$RULE_TABLE"
 fi
 
 echo "Inventory validation + CSS rule-table gate passed for $INVENTORY"
