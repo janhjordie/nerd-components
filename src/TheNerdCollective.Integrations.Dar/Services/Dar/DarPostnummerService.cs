@@ -89,17 +89,6 @@ public sealed class DarPostnummerService
     {
         var normalizedCode = NormalizeKommunekode(kommunekode);
 
-        var enriched = await ResolveAllWithKommuneAsync(cancellationToken).ConfigureAwait(false);
-        var fromDatafordeler = enriched
-            .Where(p => string.Equals(p.Kommunekode, normalizedCode, StringComparison.Ordinal))
-            .Select(ToBasic)
-            .OrderBy(p => p.Postnummer, StringComparer.Ordinal)
-            .ToList();
-        if (fromDatafordeler.Count > 0)
-        {
-            return fromDatafordeler;
-        }
-
         if (_options.EnableDawaEnrichment)
         {
             var dawaResults = await _dawaClient.GetByMunicipalityCodeAsync(normalizedCode, cancellationToken)
@@ -113,7 +102,19 @@ public sealed class DarPostnummerService
             }
         }
 
-        return fromDatafordeler;
+        var fromNationalEnrichment = await FilterByMunicipalityViaParallelKommuneLookupAsync(
+                normalizedCode,
+                cancellationToken)
+            .ConfigureAwait(false);
+        if (fromNationalEnrichment.Count > 0)
+        {
+            return fromNationalEnrichment;
+        }
+
+        var fromGraphQl = await TryGetByMunicipalityFromKommunePostnumreAsync(normalizedCode, cancellationToken)
+            .ConfigureAwait(false);
+
+        return fromGraphQl;
     }
 
     /// <summary>Resolver et eller flere postnumre inkl. primær kommune.</summary>
@@ -133,7 +134,7 @@ public sealed class DarPostnummerService
         }
 
         var activeByCode = await BuildActiveLookupAsync(cancellationToken).ConfigureAwait(false);
-        var results = new List<PostnummerMedKommuneDto>(normalizedCodes.Count);
+        var basics = new List<PostnummerDto>(normalizedCodes.Count);
 
         foreach (var code in normalizedCodes)
         {
@@ -142,16 +143,28 @@ public sealed class DarPostnummerService
             if (!activeByCode.TryGetValue(code, out var basic))
             {
                 basic = await TryLookupInactivePostalCodeAsync(code, cancellationToken).ConfigureAwait(false);
-                if (basic is null)
-                {
-                    continue;
-                }
             }
 
-            var enriched = await ResolveKommuneAsync(basic, cancellationToken).ConfigureAwait(false);
-            if (enriched is not null)
+            if (basic is not null)
             {
-                results.Add(enriched);
+                basics.Add(basic);
+            }
+        }
+
+        var results = new List<PostnummerMedKommuneDto>(basics.Count);
+        foreach (var batch in Batch(basics, Math.Max(1, _options.MaxParallelKommuneLookups)))
+        {
+            var tasks = batch
+                .Select(p => ResolveKommuneAsync(p, cancellationToken))
+                .ToArray();
+
+            var resolved = await Task.WhenAll(tasks).ConfigureAwait(false);
+            foreach (var item in resolved)
+            {
+                if (item is not null)
+                {
+                    results.Add(item);
+                }
             }
         }
 
@@ -297,13 +310,6 @@ public sealed class DarPostnummerService
     {
         var normalizedCode = NormalizeKommunekode(kommunekode);
 
-        var fromDatafordeler = await _kommuneResolver.GetByKommunekodeAsync(normalizedCode, cancellationToken)
-            .ConfigureAwait(false);
-        if (fromDatafordeler.Count > 0)
-        {
-            return fromDatafordeler;
-        }
-
         if (_options.EnableDawaEnrichment)
         {
             var dawaResults = await _dawaClient
@@ -313,6 +319,16 @@ public sealed class DarPostnummerService
             {
                 return dawaResults;
             }
+        }
+
+        var fromDatafordeler = await EnrichPostdistrikterAsync(
+                await _kommuneResolver.GetByKommunekodeAsync(normalizedCode, cancellationToken)
+                    .ConfigureAwait(false),
+                cancellationToken)
+            .ConfigureAwait(false);
+        if (fromDatafordeler.Count > 0)
+        {
+            return fromDatafordeler;
         }
 
         return fromDatafordeler;
@@ -342,6 +358,60 @@ public sealed class DarPostnummerService
         return all.ToDictionary(p => p.Postnummer, StringComparer.Ordinal);
     }
 
+    private async Task<IReadOnlyList<PostnummerDto>> TryGetByMunicipalityFromKommunePostnumreAsync(
+        string normalizedKommunekode,
+        CancellationToken cancellationToken)
+    {
+        var postnumre = await _kommuneResolver
+            .GetPostnumreByKommunekodeAsync(normalizedKommunekode, cancellationToken)
+            .ConfigureAwait(false);
+        if (postnumre.Count == 0)
+        {
+            return Array.Empty<PostnummerDto>();
+        }
+
+        var active = await BuildActiveLookupAsync(cancellationToken).ConfigureAwait(false);
+        return postnumre
+            .Select(postnummer =>
+            {
+                active.TryGetValue(postnummer, out var basic);
+                return new PostnummerDto
+                {
+                    Postnummer = postnummer,
+                    Postdistrikt = basic?.Postdistrikt ?? string.Empty
+                };
+            })
+            .OrderBy(p => p.Postnummer, StringComparer.Ordinal)
+            .ToList();
+    }
+
+    private async Task<IReadOnlyList<PostnummerMedKommunerDto>> EnrichPostdistrikterAsync(
+        IReadOnlyList<PostnummerMedKommunerDto> rows,
+        CancellationToken cancellationToken)
+    {
+        if (rows.Count == 0 || rows.All(r => !string.IsNullOrWhiteSpace(r.Postdistrikt)))
+        {
+            return rows;
+        }
+
+        var active = await BuildActiveLookupAsync(cancellationToken).ConfigureAwait(false);
+        return rows
+            .Select(row =>
+            {
+                if (!string.IsNullOrWhiteSpace(row.Postdistrikt))
+                {
+                    return row;
+                }
+
+                active.TryGetValue(row.Postnummer, out var basic);
+                return row with
+                {
+                    Postdistrikt = basic?.Postdistrikt ?? string.Empty
+                };
+            })
+            .ToList();
+    }
+
     private async Task<PostnummerDto?> TryLookupInactivePostalCodeAsync(
         string postnummer,
         CancellationToken cancellationToken)
@@ -362,10 +432,49 @@ public sealed class DarPostnummerService
         return MapBasic(dto);
     }
 
+    private async Task<IReadOnlyList<PostnummerDto>> FilterByMunicipalityViaParallelKommuneLookupAsync(
+        string normalizedKommunekode,
+        CancellationToken cancellationToken)
+    {
+        var all = await GetAllActiveAsync(cancellationToken).ConfigureAwait(false);
+        var matches = new List<PostnummerDto>();
+
+        foreach (var batch in Batch(all, Math.Max(1, _options.MaxParallelKommuneLookups)))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var tasks = batch
+                .Select(p => ResolveKommuneAsync(p, cancellationToken))
+                .ToArray();
+
+            var resolved = await Task.WhenAll(tasks).ConfigureAwait(false);
+            foreach (var item in resolved)
+            {
+                if (item is null
+                    || string.IsNullOrWhiteSpace(item.Kommunekode)
+                    || !string.Equals(item.Kommunekode, normalizedKommunekode, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                matches.Add(ToBasic(item));
+            }
+        }
+
+        return matches
+            .OrderBy(p => p.Postnummer, StringComparer.Ordinal)
+            .ToList();
+    }
+
     private async Task<PostnummerMedKommuneDto?> ResolveKommuneAsync(
         PostnummerDto basic,
         CancellationToken cancellationToken)
     {
+        if (PostnummerCache.TryGetKommuneByPostnr(basic.Postnummer, _options.CacheDuration, out var cached))
+        {
+            return cached;
+        }
+
         var rest = await _restClient.ResolveKommuneAsync(
             basic.Postnummer,
             basic.Postdistrikt,
@@ -373,6 +482,7 @@ public sealed class DarPostnummerService
 
         if (rest is not null && !string.IsNullOrWhiteSpace(rest.Kommunekode))
         {
+            PostnummerCache.SetKommuneByPostnr(basic.Postnummer, rest, _options.CacheDuration);
             return rest;
         }
 
@@ -382,20 +492,25 @@ public sealed class DarPostnummerService
                 .ConfigureAwait(false);
             if (dawa is not null)
             {
-                return dawa with
+                var enriched = dawa with
                 {
                     Postdistrikt = string.IsNullOrWhiteSpace(dawa.Postdistrikt)
                         ? basic.Postdistrikt
                         : dawa.Postdistrikt
                 };
+                PostnummerCache.SetKommuneByPostnr(basic.Postnummer, enriched, _options.CacheDuration);
+                return enriched;
             }
         }
 
-        return rest ?? new PostnummerMedKommuneDto
+        var result = rest ?? new PostnummerMedKommuneDto
         {
             Postnummer = basic.Postnummer,
             Postdistrikt = basic.Postdistrikt
         };
+
+        PostnummerCache.SetKommuneByPostnr(basic.Postnummer, result, _options.CacheDuration);
+        return result;
     }
 
     private async Task<IReadOnlyList<PostnummerMedKommuneDto>> ResolveAllWithKommuneAsync(
