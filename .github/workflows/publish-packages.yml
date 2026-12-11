@@ -29,7 +29,8 @@ jobs:
       - name: Detect changed packages
         id: filter
         env:
-          PUBLISH_ALL: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_all == 'true' }}
+          # Boolean workflow inputs are booleans in expressions, not the string 'true'.
+          PUBLISH_ALL: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_all }}
         run: |
           set -euo pipefail
 
@@ -97,7 +98,7 @@ jobs:
 
           PACKAGES_TO_BUILD="[]"
 
-          if [ "$PUBLISH_ALL" = "true" ]; then
+          if [ "$PUBLISH_ALL" = "true" ] || [ "$PUBLISH_ALL" = "True" ]; then
             echo "Manual publish_all requested - building all packages"
             build_all_packages
           else
