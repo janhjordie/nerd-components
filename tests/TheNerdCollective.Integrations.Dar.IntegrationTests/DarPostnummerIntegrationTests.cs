@@ -86,6 +86,17 @@ public sealed class DarPostnummerIntegrationTests
     }
 
     [SkippableFact]
+    public async Task SearchActiveCitiesByQueryAsync_finds_soroe()
+    {
+        var services = CreateServices();
+        var hits = await services.Dar.Postnummer.SearchActiveCitiesByQueryAsync("Sorø", limit: 5);
+
+        Assert.NotEmpty(hits);
+        Assert.Contains(hits, h => h.PostalCode == "4180" && h.CityName.Contains("Sor", StringComparison.OrdinalIgnoreCase));
+        Assert.All(hits, h => Assert.False(string.IsNullOrWhiteSpace(h.MunicipalityCode)));
+    }
+
+    [SkippableFact]
     public async Task GetAllActiveWithKommuneAsync_returnerer_kommune_for_2730()
     {
         var services = CreateServices();

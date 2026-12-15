@@ -82,6 +82,73 @@ public sealed class DarPostnummerService
         CancellationToken cancellationToken = default) =>
         ResolveAllWithKommuneAsync(cancellationToken);
 
+    /// <summary>
+    /// Fri-tekst søgning i aktive postdistrikter (by-navn eller postnummer) til nearest-city UI.
+    /// Kommune og koordinater (kommunens repræsentative punkt) beriges for hvert hit.
+    /// </summary>
+    public async Task<IReadOnlyList<CityAutocompleteDto>> SearchActiveCitiesByQueryAsync(
+        string query,
+        int limit = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var cappedLimit = limit < 1 ? 1 : limit > 40 ? 40 : limit;
+        var candidates = PostnummerCitySearch.FilterAndRank(
+            await GetAllActiveAsync(cancellationToken).ConfigureAwait(false),
+            query,
+            cappedLimit);
+
+        if (candidates.Count == 0)
+        {
+            return Array.Empty<CityAutocompleteDto>();
+        }
+
+        var kommuneCentroids = await BuildKommuneCentroidLookupAsync(cancellationToken).ConfigureAwait(false);
+        var results = new List<CityAutocompleteDto>(candidates.Count);
+
+        foreach (var batch in Batch(candidates, Math.Max(1, _options.MaxParallelKommuneLookups)))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var tasks = batch
+                .Select(p => ResolveKommuneAsync(p, cancellationToken))
+                .ToArray();
+
+            var resolved = await Task.WhenAll(tasks).ConfigureAwait(false);
+            foreach (var item in resolved)
+            {
+                if (item is null)
+                {
+                    continue;
+                }
+
+                double? latitude = null;
+                double? longitude = null;
+                if (!string.IsNullOrWhiteSpace(item.Kommunekode)
+                    && kommuneCentroids.TryGetValue(item.Kommunekode!, out var centroid))
+                {
+                    latitude = centroid.Latitude;
+                    longitude = centroid.Longitude;
+                }
+
+                results.Add(new CityAutocompleteDto
+                {
+                    PostalCode = item.Postnummer,
+                    CityName = item.Postdistrikt,
+                    MunicipalityCode = item.Kommunekode,
+                    MunicipalityName = item.Kommunenavn,
+                    Latitude = latitude,
+                    Longitude = longitude
+                });
+            }
+        }
+
+        return results
+            .OrderBy(r => r.CityName, StringComparer.Create(CultureInfo.GetCultureInfo("da-DK"), true))
+            .ThenBy(r => r.PostalCode, StringComparer.Ordinal)
+            .Take(cappedLimit)
+            .ToList();
+    }
+
     /// <summary>Postnumre hvis primære kommune matcher kommunekode (fire cifre, fx "0101").</summary>
     public async Task<IReadOnlyList<PostnummerDto>> GetByMunicipalityCodeAsync(
         string kommunekode,
@@ -537,6 +604,29 @@ public sealed class DarPostnummerService
 
         return results;
     }
+
+    private async Task<Dictionary<string, KommuneCentroid>> BuildKommuneCentroidLookupAsync(
+        CancellationToken cancellationToken)
+    {
+        var kommuner = await _kommuneService.GetAllAsync(cancellationToken).ConfigureAwait(false);
+        var lookup = new Dictionary<string, KommuneCentroid>(StringComparer.Ordinal);
+
+        foreach (var kommune in kommuner)
+        {
+            if (string.IsNullOrWhiteSpace(kommune.Kommunekode)
+                || kommune.RepræsentativPunktLatitude is not double latitude
+                || kommune.RepræsentativPunktLongitude is not double longitude)
+            {
+                continue;
+            }
+
+            lookup[NormalizeKommunekode(kommune.Kommunekode)] = new KommuneCentroid(latitude, longitude);
+        }
+
+        return lookup;
+    }
+
+    private readonly record struct KommuneCentroid(double Latitude, double Longitude);
 
     private static PostnummerDto MapBasic(PostnummerGraphDto dto) =>
         new()
