@@ -272,12 +272,10 @@ public partial class TimesheetDisplay : ComponentBase
             ApplyProjectIdsOverride();
             await LoadTimesheets();
             _passwordInput = string.Empty;
-            StateHasChanged();
         }
         else
         {
             _passwordIncorrect = true;
-            StateHasChanged();
         }
     }
 

@@ -9,5 +9,5 @@ public sealed class NerdClipboardService(IJSRuntime jsRuntime)
 {
     /// <summary>Copies the provided text to the clipboard.</summary>
     public ValueTask CopyAsync(string text) =>
-        jsRuntime.InvokeVoidAsync("nerdShared.copyText", text);
+        NerdJsInterop.InvokeVoidAsync(jsRuntime, "nerdShared.copyText", text);
 }

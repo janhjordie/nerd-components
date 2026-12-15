@@ -74,11 +74,11 @@ Prefer `NerdMudThemeProvider` (maps brand aliases → Mud `Color.Primary`…`Err
 To expose the catalog:
 
 ```xml
-<PackageReference Include="TheNerdCollective.MudComponents.DesignTokens" Version="2.1.2" />
+<PackageReference Include="TheNerdCollective.MudComponents.DesignTokens" Version="2.2.8" />
 <PackageReference Include="TheNerdCollective.Brand.Dnf" Version="2.0.0" />
 <!-- Catalog: publish to nuget.org when ready; until then pack locally -->
-<PackageReference Include="TheNerdCollective.MudComponents.DesignTokens.Catalog" Version="2.0.0" />
-<PackageReference Include="TheNerdCollective.MudComponents.ResponsiveTypography" Version="1.5.0" />
+<PackageReference Include="TheNerdCollective.MudComponents.DesignTokens.Catalog" Version="2.0.13" />
+<PackageReference Include="TheNerdCollective.MudComponents.ResponsiveTypography" Version="1.5.2" />
 <PackageReference Include="MudBlazor" Version="9.8.0" />
 ```
 

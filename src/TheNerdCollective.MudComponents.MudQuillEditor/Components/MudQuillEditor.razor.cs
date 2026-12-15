@@ -3,6 +3,7 @@
 
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
+using TheNerdCollective.MudComponents.Shared;
 
 namespace TheNerdCollective.MudComponents;
 
@@ -204,14 +205,14 @@ public partial class MudQuillEditor : IAsyncDisposable
         if (_initialized)
         {
             // Update read-only state
-            await JS.InvokeVoidAsync("mudQuillEditor.setReadOnly", _elementId, ReadOnly);
+            await NerdJsInterop.InvokeVoidAsync(JS,"mudQuillEditor.setReadOnly", _elementId, ReadOnly);
 
             // Update placeholder
-            await JS.InvokeVoidAsync("mudQuillEditor.setPlaceholder", _elementId, Placeholder ?? string.Empty);
+            await NerdJsInterop.InvokeVoidAsync(JS,"mudQuillEditor.setPlaceholder", _elementId, Placeholder ?? string.Empty);
 
             if (!_isHtmlMode && currentValue != _lastKnownValue)
             {
-                await JS.InvokeVoidAsync("mudQuillEditor.setHtml", _elementId, currentValue);
+                await NerdJsInterop.InvokeVoidAsync(JS,"mudQuillEditor.setHtml", _elementId, currentValue);
                 _lastKnownValue = currentValue;
             }
         }
@@ -235,7 +236,7 @@ public partial class MudQuillEditor : IAsyncDisposable
 
                 try
                 {
-                    await JS.InvokeVoidAsync("mudQuillEditor.initialize", _elementId, _objRef, new { readOnly = ReadOnly, theme = Theme, value = Value, minHeight = MinHeight, maxHeight = MaxHeight, toolbar = Toolbar, placeholder = Placeholder, formats = BuildFormatsArray() });
+                    await NerdJsInterop.InvokeVoidAsync(JS,"mudQuillEditor.initialize", _elementId, _objRef, new { readOnly = ReadOnly, theme = Theme, value = Value, minHeight = MinHeight, maxHeight = MaxHeight, toolbar = Toolbar, placeholder = Placeholder, formats = BuildFormatsArray() });
                     _initialized = true;
                     _previousToolbar = Toolbar;
                     _lastKnownValue = Value ?? string.Empty;
@@ -256,7 +257,7 @@ public partial class MudQuillEditor : IAsyncDisposable
             if (!ToolbarEqual(_previousToolbar, Toolbar))
             {
                 _previousToolbar = Toolbar;
-                await JS.InvokeVoidAsync("mudQuillEditor.dispose", _elementId);
+                await NerdJsInterop.InvokeVoidAsync(JS,"mudQuillEditor.dispose", _elementId);
                 _initialized = false;
 
                 if (_objRef == null)
@@ -264,7 +265,7 @@ public partial class MudQuillEditor : IAsyncDisposable
 
                 try
                 {
-                    await JS.InvokeVoidAsync("mudQuillEditor.initialize", _elementId, _objRef, new { readOnly = ReadOnly, theme = Theme, value = Value, minHeight = MinHeight, maxHeight = MaxHeight, toolbar = Toolbar, placeholder = Placeholder, formats = BuildFormatsArray() });
+                    await NerdJsInterop.InvokeVoidAsync(JS,"mudQuillEditor.initialize", _elementId, _objRef, new { readOnly = ReadOnly, theme = Theme, value = Value, minHeight = MinHeight, maxHeight = MaxHeight, toolbar = Toolbar, placeholder = Placeholder, formats = BuildFormatsArray() });
                     _initialized = true;
                     _lastKnownValue = Value ?? string.Empty;
                 }
@@ -350,7 +351,7 @@ public partial class MudQuillEditor : IAsyncDisposable
     public async Task SetHtmlAsync(string? html)
     {
         if (!_initialized) return;
-        await JS.InvokeVoidAsync("mudQuillEditor.setHtml", _elementId, html ?? string.Empty);
+        await NerdJsInterop.InvokeVoidAsync(JS,"mudQuillEditor.setHtml", _elementId, html ?? string.Empty);
         Value = html;
         _sourceValue = html ?? string.Empty;
         _lastKnownValue = _sourceValue;
@@ -363,7 +364,7 @@ public partial class MudQuillEditor : IAsyncDisposable
     public async Task<string?> GetHtmlAsync()
     {
         if (!_initialized) return Value;
-        return await JS.InvokeAsync<string>("mudQuillEditor.getHtml", _elementId);
+        return await NerdJsInterop.InvokeAsync<string>(JS,"mudQuillEditor.getHtml", _elementId);
     }
 
     /// <summary>
@@ -412,7 +413,7 @@ public partial class MudQuillEditor : IAsyncDisposable
         {
             try
             {
-                await JS.InvokeVoidAsync("mudQuillEditor.dispose", _elementId);
+                await NerdJsInterop.InvokeVoidAsync(JS,"mudQuillEditor.dispose", _elementId);
             }
             catch (JSDisconnectedException)
             {

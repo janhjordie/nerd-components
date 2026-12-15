@@ -21,7 +21,7 @@ internal static class WktPointInPolygonHelper
             return false;
         }
 
-        var normalized = wkt.Trim();
+        var normalized = wkt!.Trim();
         if (normalized.StartsWith("POLYGON", StringComparison.OrdinalIgnoreCase))
         {
             return ContainsInPolygon(normalized, easting, northing);
@@ -88,7 +88,7 @@ internal static class WktPointInPolygonHelper
             return double.MaxValue;
         }
 
-        var normalized = wkt.Trim();
+        var normalized = wkt!.Trim();
         if (normalized.StartsWith("POLYGON", StringComparison.OrdinalIgnoreCase))
         {
             return Math.Abs(ShoelaceArea(ParseFirstRing(normalized)));

@@ -19,13 +19,13 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.400'
+          dotnet-version: '11.0.101'
 
       - name: Restore
         run: dotnet restore TheNerdCollective.Components.sln
 
-      - name: Build
-        run: dotnet build TheNerdCollective.Components.sln --no-restore -c Release
+      - name: Build (zero warnings)
+        run: dotnet build TheNerdCollective.Components.sln -c Release --no-incremental
 
       - name: Test
         run: dotnet test TheNerdCollective.Components.sln --no-build -c Release --filter "FullyQualifiedName!~IntegrationTests" --verbosity normal

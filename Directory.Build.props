@@ -1,7 +1,11 @@
 <Project>
-  <!-- SDK 10.0.400: Razor source generator has false RZ1021 on markup inside @if blocks
+  <!-- SDK 11.0.101: Razor source generator has false RZ1021 on markup inside @if blocks
        (dotnet/razor#13184). Legacy compiler is stable for these component libraries. -->
   <PropertyGroup>
+    <TargetFramework Condition="'$(TargetFrameworks)' == '' and '$(TargetFramework)' == ''">net11.0</TargetFramework>
     <UseRazorSourceGenerator>false</UseRazorSourceGenerator>
   </PropertyGroup>
+  <ItemGroup>
+  <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+  </ItemGroup>
 </Project>

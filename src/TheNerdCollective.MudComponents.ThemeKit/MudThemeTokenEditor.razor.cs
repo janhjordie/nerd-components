@@ -4,6 +4,7 @@ using Microsoft.JSInterop;
 using MudBlazor;
 using MudBlazor.Utilities;
 using TheNerdCollective.Blazor.ThemeKit;
+using TheNerdCollective.MudComponents.Shared;
 
 namespace TheNerdCollective.MudComponents.ThemeKit;
 
@@ -92,7 +93,6 @@ public partial class MudThemeTokenEditor : IDisposable
         await using var stream = file.OpenReadStream(maxAllowedSize: 512_000);
         using var reader = new StreamReader(stream);
         _importJson = await reader.ReadToEndAsync();
-        StateHasChanged();
     }
 
     private string GetGroupTitle(ThemeTokenEditorGroup group)
@@ -390,7 +390,7 @@ public partial class MudThemeTokenEditor : IDisposable
     private async Task CopyCSharpExportAsync()
     {
         var export = ThemeState.ExportProductionTheme();
-        await JsRuntime.InvokeVoidAsync("navigator.clipboard.writeText", export.ThemeClassFile);
+        await NerdJsInterop.InvokeVoidAsync(JsRuntime, "navigator.clipboard.writeText", export.ThemeClassFile);
         Snackbar.Add(
             $"C# kopieret ({export.ClassName}.cs, v{export.Version}, {export.UpdatedAt}). Husk også theme.manifest.json.",
             Severity.Success);
@@ -399,14 +399,14 @@ public partial class MudThemeTokenEditor : IDisposable
     private async Task CopyManifestExportAsync()
     {
         var export = ThemeState.ExportProductionTheme();
-        await JsRuntime.InvokeVoidAsync("navigator.clipboard.writeText", export.ThemeManifestFile);
+        await NerdJsInterop.InvokeVoidAsync(JsRuntime, "navigator.clipboard.writeText", export.ThemeManifestFile);
         Snackbar.Add($"theme.manifest.json kopieret (v{export.Version}, {export.UpdatedAt})", Severity.Success);
     }
 
     private async Task CopyJsonExportAsync()
     {
         var export = ThemeState.ExportJson();
-        await JsRuntime.InvokeVoidAsync("navigator.clipboard.writeText", export);
+        await NerdJsInterop.InvokeVoidAsync(JsRuntime, "navigator.clipboard.writeText", export);
         Snackbar.Add("Theme JSON copied to clipboard", Severity.Success);
     }
 
