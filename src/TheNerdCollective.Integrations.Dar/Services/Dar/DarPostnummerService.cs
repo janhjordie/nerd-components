@@ -84,7 +84,7 @@ public sealed class DarPostnummerService
 
     /// <summary>
     /// Fri-tekst søgning i aktive postdistrikter (by-navn eller postnummer) til nearest-city UI.
-    /// Kommune beriges for hvert hit; kort-pin fra DAR (kommune repræsentativ punkt), DAWA postdistrikt kun hvis DAR mangler koordinater.
+    /// Kommune beriges for hvert hit; kort-pin fra DAR postdistrikt (husnummer-adgangspunkter), ellers kommune, derefter DAWA.
     /// </summary>
     public async Task<IReadOnlyList<CityAutocompleteDto>> SearchActiveCitiesByQueryAsync(
         string query,
@@ -123,8 +123,16 @@ public sealed class DarPostnummerService
 
                 double? latitude = null;
                 double? longitude = null;
-                if (!string.IsNullOrWhiteSpace(item.Kommunekode)
-                    && kommuneCentroids.TryGetValue(NormalizeKommunekode(item.Kommunekode!), out var centroid))
+                var districtCenter = await _kommuneResolver
+                    .TryGetDistrictMapCenterWgs84Async(item.Postnummer, _options.CacheDuration, cancellationToken)
+                    .ConfigureAwait(false);
+                if (districtCenter is { } district)
+                {
+                    latitude = district.Latitude;
+                    longitude = district.Longitude;
+                }
+                else if (!string.IsNullOrWhiteSpace(item.Kommunekode)
+                         && kommuneCentroids.TryGetValue(NormalizeKommunekode(item.Kommunekode!), out var centroid))
                 {
                     latitude = centroid.Latitude;
                     longitude = centroid.Longitude;

@@ -13,6 +13,10 @@ internal static class PostnummerCache
         new(StringComparer.Ordinal);
     private static readonly Dictionary<string, (PostnummerMedKommuneDto Result, DateTimeOffset ExpiresAt)> KommuneByPostnrCache =
         new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, (MapCenterWgs84? Center, DateTimeOffset ExpiresAt)> MapCenterByPostnrCache =
+        new(StringComparer.Ordinal);
+
+    internal readonly record struct MapCenterWgs84(double Latitude, double Longitude);
 
     internal static bool TryGetActive(TimeSpan cacheDuration, out IReadOnlyList<PostnummerDto> postnumre)
     {
@@ -81,6 +85,35 @@ internal static class PostnummerCache
         lock (Sync)
         {
             KommuneByPostnrCache[postnummer] = (result, DateTimeOffset.UtcNow.Add(cacheDuration));
+        }
+    }
+
+    internal static bool TryGetMapCenterByPostnr(
+        string postnummer,
+        TimeSpan cacheDuration,
+        out MapCenterWgs84? center)
+    {
+        lock (Sync)
+        {
+            if (MapCenterByPostnrCache.TryGetValue(postnummer, out var entry) && DateTimeOffset.UtcNow < entry.ExpiresAt)
+            {
+                center = entry.Center;
+                return true;
+            }
+        }
+
+        center = null;
+        return false;
+    }
+
+    internal static void SetMapCenterByPostnr(
+        string postnummer,
+        MapCenterWgs84? center,
+        TimeSpan cacheDuration)
+    {
+        lock (Sync)
+        {
+            MapCenterByPostnrCache[postnummer] = (center, DateTimeOffset.UtcNow.Add(cacheDuration));
         }
     }
 }

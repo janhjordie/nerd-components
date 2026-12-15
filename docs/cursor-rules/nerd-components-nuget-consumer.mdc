@@ -1,0 +1,26 @@
+---
+description: Efter nerd-components NuGet publish — vent før host-repo push (alle forbruger-projekter)
+alwaysApply: true
+---
+
+# nerd-components NuGet — to-fase publish
+
+Når `external/nerd-components` (eller repo `janhjordie/nerd-components`) bumps og publicerer NuGet-pakker:
+
+## Fase 1 — kun nerd-components
+
+- Commit + push **kun** nerd-components (`main`).
+- CI publicerer til nuget.org; det tager **typisk flere minutter** (undertiden længere) før versionen er restore-bar.
+
+## Fase 2 — host-projekt (senere, separat)
+
+- Opdatér `PackageReference` / submodule **efter** pakken findes på NuGet.
+- Verificér: `dotnet restore` på berørte `.csproj`, eller flat-container index på nuget.org.
+- Commit + push **host-repo** (fx DN-Turmodul `staging`) i et **andet** commit end fase 1.
+
+## Forbudt
+
+- **Aldrig** push host-repo i samme agent-iteration som nerd-components publish, med en ny `PackageReference`-version der endnu ikke er på NuGet.
+- **Aldrig** antag at "workflow succeeded" = pakken er straks tilgængelig.
+
+Kanonisk doc: nerd-components `docs/NUGET-PUBLISH-AND-CONSUMERS.md`.

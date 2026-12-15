@@ -86,6 +86,42 @@ public sealed class DarPostnummerIntegrationTests
     }
 
     [SkippableFact]
+    public async Task SearchActiveCitiesByQueryAsync_helsingor_pin_closer_to_city_than_kommune_center()
+    {
+        var services = CreateServices();
+        var hits = await services.Dar.Postnummer.SearchActiveCitiesByQueryAsync("3000", limit: 3);
+
+        Assert.NotEmpty(hits);
+        var helsingor = hits.First(h => h.PostalCode == "3000");
+        Assert.NotNull(helsingor.Latitude);
+        Assert.NotNull(helsingor.Longitude);
+        var lat = helsingor.Latitude!.Value;
+        var lng = helsingor.Longitude!.Value;
+
+        // Kommune repræsentativ punkt (gammel adfærd) lå ~7 km vest for byen.
+        var kommuneCenterLat = 56.038439;
+        var kommuneCenterLng = 12.497074;
+        var distFromOldKm = HaversineKm(lat, lng, kommuneCenterLat, kommuneCenterLng);
+        Assert.True(
+            distFromOldKm > 2.0,
+            $"Forventede postdistrikts-center langt fra kommune-centroid; afstand {distFromOldKm:F2} km");
+
+        // Ca. by / postdistrikt (Nominatim / Google — ikke præcise krav).
+        Assert.InRange(lat, 56.02, 56.06);
+        Assert.InRange(lng, 12.52, 12.66);
+    }
+
+    private static double HaversineKm(double lat1, double lon1, double lat2, double lon2)
+    {
+        const double r = 6371.0;
+        var p = Math.PI / 180.0;
+        var a = Math.Sin((lat2 - lat1) * p / 2) * Math.Sin((lat2 - lat1) * p / 2)
+                + Math.Cos(lat1 * p) * Math.Cos(lat2 * p)
+                * Math.Sin((lon2 - lon1) * p / 2) * Math.Sin((lon2 - lon1) * p / 2);
+        return 2 * r * Math.Asin(Math.Sqrt(a));
+    }
+
+    [SkippableFact]
     public async Task SearchActiveCitiesByQueryAsync_finds_soroe()
     {
         var services = CreateServices();

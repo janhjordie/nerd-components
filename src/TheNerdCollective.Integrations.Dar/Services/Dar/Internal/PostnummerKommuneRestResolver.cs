@@ -424,6 +424,87 @@ internal sealed class PostnummerKommuneRestResolver
             .OrderBy(k => k.Kommunekode, StringComparer.Ordinal)
             .ToList();
 
+    /// <summary>
+    /// Postdistrikts-centrum fra DAR REST husnumre (median af adgangspunkter). DAWA bruges ikke her.
+    /// </summary>
+    internal async Task<PostnummerCache.MapCenterWgs84?> TryGetDistrictMapCenterWgs84Async(
+        string postnummer,
+        TimeSpan cacheDuration,
+        CancellationToken cancellationToken = default)
+    {
+        var nr = postnummer?.Trim();
+        if (string.IsNullOrWhiteSpace(nr))
+        {
+            return null;
+        }
+
+        if (PostnummerCache.TryGetMapCenterByPostnr(nr!, cacheDuration, out var cached))
+        {
+            return cached;
+        }
+
+        const int maxPages = 4;
+        const int maxSamples = 320;
+        var latitudes = new List<double>(maxSamples);
+        var longitudes = new List<double>(maxSamples);
+
+        try
+        {
+            for (var page = 1; page <= maxPages; page++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var url = BuildUrl($"postnr={Uri.EscapeDataString(nr)}", page);
+                var husnumre = await FetchPageAsync(url, cancellationToken).ConfigureAwait(false);
+                if (husnumre.Count == 0)
+                {
+                    break;
+                }
+
+                foreach (var husnummer in husnumre)
+                {
+                    if (DarRestHusnummerCoordinateReader.TryReadWgs84(husnummer, out var latitude, out var longitude))
+                    {
+                        latitudes.Add(latitude);
+                        longitudes.Add(longitude);
+                        if (latitudes.Count >= maxSamples)
+                        {
+                            break;
+                        }
+                    }
+                }
+
+                if (latitudes.Count >= maxSamples || husnumre.Count < PageSize)
+                {
+                    break;
+                }
+            }
+        }
+        catch
+        {
+            PostnummerCache.SetMapCenterByPostnr(nr!, null, TimeSpan.FromHours(6));
+            return null;
+        }
+
+        if (latitudes.Count == 0)
+        {
+            PostnummerCache.SetMapCenterByPostnr(nr!, null, TimeSpan.FromHours(6));
+            return null;
+        }
+
+        var center = new PostnummerCache.MapCenterWgs84(Median(latitudes), Median(longitudes));
+        PostnummerCache.SetMapCenterByPostnr(nr!, center, cacheDuration);
+        return center;
+    }
+
+    private static double Median(List<double> values)
+    {
+        values.Sort();
+        var mid = values.Count / 2;
+        return values.Count % 2 == 1
+            ? values[mid]
+            : (values[mid - 1] + values[mid]) / 2.0;
+    }
+
     private sealed class HusnumreByKommuneVariables
     {
         public HusnumreByKommuneVariables(string kommuneId, string virkningstid, string registreringstid, string? after)

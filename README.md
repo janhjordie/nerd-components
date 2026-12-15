@@ -209,6 +209,8 @@ Improved helpers, services, or components? Make them publicly available:
 4. **Push** to [nerd-components repo](https://github.com/janhjordie/nerd-components)
 5. **Publish** to [NuGet.org](https://nuget.org) via GitHub Actions
 
+**Host-projekter (DN-Turmodul m.fl.):** Bump ikke `PackageReference` og push ikke forbruger-repo i samme omgang — NuGet kan være flere minutter om at frigive versionen. Se **[docs/NUGET-PUBLISH-AND-CONSUMERS.md](docs/NUGET-PUBLISH-AND-CONSUMERS.md)** og **`docs/cursor-rules/nerd-components-nuget-consumer.mdc`** til Cursor.
+
 Over time, nerd-components becomes a richer, reusable foundation across all your projects.
 
 ## 🎮 Try the Demo
