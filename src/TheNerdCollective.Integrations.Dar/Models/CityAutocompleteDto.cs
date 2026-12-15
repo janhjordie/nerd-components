@@ -1,6 +1,6 @@
 namespace TheNerdCollective.Integrations.Dar.Models;
 
-/// <summary>Postdistrikt/by til fri-tekst søgning (nearest city) med kommune og valgfrit centrum.</summary>
+/// <summary>Postdistrikt/by til fri-tekst søgning (nearest city) med kommune og postdistrikts-koordinater til kort-pin.</summary>
 public sealed record CityAutocompleteDto
 {
   public string PostalCode { get; init; } = string.Empty;

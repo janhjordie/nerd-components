@@ -67,6 +67,58 @@ internal sealed class DawaPostnummerClient
         return null;
     }
 
+    /// <summary>Postdistriktets visueltcenter fra DAWA (WGS84) — til kort-pin ved nearest-city valg.</summary>
+    internal async Task<(double Latitude, double Longitude)?> TryGetVisualCenterByPostalCodeAsync(
+        string postnummer,
+        CancellationToken cancellationToken = default)
+    {
+        var nr = postnummer?.Trim();
+        if (string.IsNullOrWhiteSpace(nr))
+        {
+            return null;
+        }
+
+        var url = $"{_baseUrl}/postnumre/{Uri.EscapeDataString(nr)}";
+        using var response = await _httpClient.GetAsync(url, cancellationToken).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        if (!await DawaHttpHelper.TryEnsureSuccessAsync(response, "DAWA postnumre").ConfigureAwait(false))
+        {
+            return null;
+        }
+
+        using var document = await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync().ConfigureAwait(false),
+            cancellationToken: cancellationToken).ConfigureAwait(false);
+
+        var element = document.RootElement;
+        if (element.ValueKind == JsonValueKind.Array)
+        {
+            if (element.GetArrayLength() == 0)
+            {
+                return null;
+            }
+
+            element = element[0];
+        }
+
+        if (element.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        var (latitude, longitude) = DawaVisualCenterReader.Read(element);
+        if (latitude is not double lat || longitude is not double lng)
+        {
+            return null;
+        }
+
+        return (lat, lng);
+    }
+
     internal async Task<IReadOnlyList<PostnummerMedKommuneDto>> GetByMunicipalityCodeAsync(
         string kommunekode,
         CancellationToken cancellationToken = default)
