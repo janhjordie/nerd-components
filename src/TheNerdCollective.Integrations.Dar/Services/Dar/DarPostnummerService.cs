@@ -124,7 +124,7 @@ public sealed class DarPostnummerService
                 double? latitude = null;
                 double? longitude = null;
                 if (!string.IsNullOrWhiteSpace(item.Kommunekode)
-                    && kommuneCentroids.TryGetValue(item.Kommunekode!, out var centroid))
+                    && kommuneCentroids.TryGetValue(NormalizeKommunekode(item.Kommunekode!), out var centroid))
                 {
                     latitude = centroid.Latitude;
                     longitude = centroid.Longitude;

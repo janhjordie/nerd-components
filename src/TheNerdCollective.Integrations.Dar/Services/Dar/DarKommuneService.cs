@@ -77,6 +77,54 @@ public sealed class DarKommuneService
     }
 
     /// <summary>
+    /// Repræsentativt punkt (WGS84) for en kommune. Kommunelisten fra <see cref="GetAllAsync"/>
+    /// mangler ofte koordinater; denne metode henter geometri via GraphQL / DAWA som ved punktopslag.
+    /// </summary>
+    public async Task<(double Latitude, double Longitude)?> TryGetVisualCenterByKommunekodeAsync(
+        string kommunekode,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(kommunekode))
+        {
+            return null;
+        }
+
+        var normalized = NormalizeKommunekodeForLookup(kommunekode);
+        if (normalized.Length == 0)
+        {
+            return null;
+        }
+
+        var all = await GetAllAsync(cancellationToken).ConfigureAwait(false);
+        var match = all.FirstOrDefault(k =>
+            string.Equals(NormalizeKommunekodeForLookup(k.Kommunekode), normalized, StringComparison.Ordinal));
+        if (match is null)
+        {
+            return null;
+        }
+
+        var enriched = await EnrichRepresentativePointAsync(match, cancellationToken).ConfigureAwait(false);
+        if (enriched.RepræsentativPunktLatitude is not double latitude
+            || enriched.RepræsentativPunktLongitude is not double longitude)
+        {
+            return null;
+        }
+
+        return (latitude, longitude);
+    }
+
+    private static string NormalizeKommunekodeForLookup(string? kommunekode)
+    {
+        if (string.IsNullOrWhiteSpace(kommunekode))
+        {
+            return string.Empty;
+        }
+
+        var digits = new string(kommunekode.Where(char.IsDigit).ToArray());
+        return digits.Length == 0 ? string.Empty : digits.PadLeft(4, '0');
+    }
+
+    /// <summary>
     /// Finder kommunen for et punkt i WGS84 udelukkende via Datafordeler (GraphQL + REST DAGI).
     /// Kalder aldrig DAWA — uafhængigt af <see cref="DarDagiOptions.EnableDawaFallback"/>.
     /// </summary>
