@@ -80,12 +80,8 @@ internal sealed class DawaPostnummerClient
 
         var url = $"{_baseUrl}/postnumre/{Uri.EscapeDataString(nr)}";
         using var response = await _httpClient.GetAsync(url, cancellationToken).ConfigureAwait(false);
-        if (response.StatusCode == HttpStatusCode.NotFound)
-        {
-            return null;
-        }
-
-        if (!await DawaHttpHelper.TryEnsureSuccessAsync(response, "DAWA postnumre").ConfigureAwait(false))
+        // Valgfri berigelse — må ikke fejle by-søgning (fx DAWA 401 i Azure).
+        if (!response.IsSuccessStatusCode)
         {
             return null;
         }
