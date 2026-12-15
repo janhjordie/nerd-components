@@ -4,7 +4,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <PackageId>TheNerdCollective.MudComponents.DesignTokens</PackageId>
-    <Version>2.2.8</Version>
+    <Version>2.2.9</Version>
     <Authors>The Nerd Collective</Authors>
     <Description>Customer-specific CSS design tokens and MudBlazor component color variants.</Description>
     <PackageTags>mudblazor;blazor;design-tokens;css;branding;colors;wcag;analyzer</PackageTags>
@@ -43,6 +43,13 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
+
+  <!-- ReferenceOutputAssembly=false skips analyzer from compile deps; force build order under parallel CI. -->
+  <Target Name="BuildDesignTokensAnalyzersForCompile" BeforeTargets="CoreCompile">
+    <MSBuild Projects="..\TheNerdCollective.MudComponents.DesignTokens.Analyzers\TheNerdCollective.MudComponents.DesignTokens.Analyzers.csproj"
+             Targets="Build"
+             Properties="Configuration=$(Configuration)" />
+  </Target>
 
   <!-- Ship NRDT001 analyzer. Avoid DependsOnTargets Build: CI packs with NoBuild after a prior build. -->
   <Target Name="PackNerdContrastAnalyzer" BeforeTargets="GenerateNuspec">

@@ -613,14 +613,15 @@ public sealed class DarPostnummerService
 
         foreach (var kommune in kommuner)
         {
-            if (string.IsNullOrWhiteSpace(kommune.Kommunekode)
+            var kommunekode = kommune.Kommunekode;
+            if (string.IsNullOrWhiteSpace(kommunekode)
                 || kommune.RepræsentativPunktLatitude is not double latitude
                 || kommune.RepræsentativPunktLongitude is not double longitude)
             {
                 continue;
             }
 
-            lookup[NormalizeKommunekode(kommune.Kommunekode)] = new KommuneCentroid(latitude, longitude);
+            lookup[NormalizeKommunekode(kommunekode!)] = new KommuneCentroid(latitude, longitude);
         }
 
         return lookup;
