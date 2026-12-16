@@ -1,7 +1,7 @@
 namespace TheNerdCollective.MudComponents.DesignTokens;
 
 /// <summary>
-/// Complete MudBlazor 9.8.0 palette CSS custom properties from <c>MudThemeProvider.GenerateTheme</c>.
+/// Complete MudBlazor 9.15.0 palette CSS custom properties from <c>MudThemeProvider.GenerateTheme</c>.
 /// Used to validate brand-root emission coverage.
 /// </summary>
 public static class MudBlazorPaletteManifest

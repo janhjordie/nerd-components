@@ -24,8 +24,11 @@ jobs:
       - name: Restore
         run: dotnet restore TheNerdCollective.Components.sln
 
-      - name: Build (zero warnings)
-        run: dotnet build TheNerdCollective.Components.sln -c Release --no-incremental
+      - name: Verify zero build warnings
+        run: bash scripts/verify-zero-warnings.sh
+
+      - name: Verify pack (sample, zero warnings)
+        run: bash scripts/verify-pack-zero-warnings.sh
 
       - name: Test
         run: dotnet test TheNerdCollective.Components.sln --no-build -c Release --filter "FullyQualifiedName!~IntegrationTests" --verbosity normal

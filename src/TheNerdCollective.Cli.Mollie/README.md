@@ -33,7 +33,7 @@ dotnet tool install --global --add-source src/TheNerdCollective.Cli.Mollie/nupkg
 The tool accepts a key from `MOLLIE_API_KEY`, `NerdConsent__Mollie__ApiKey`, or `Mollie__ApiKey`. A configuration file can also be supplied explicitly, including Nerd Consent's settings file:
 
 ```bash
-tnc-mollie profile --config products/consent/src/TheNerdCollective.Consent.Host/appsettings.json
+tnc-mollie profile --config products/CookieGrove/src/TheNerdCollective.CookieGrove.Host/appsettings.json
 ```
 
 The tool never accepts the API key as a command-line argument and never prints it. Prefer environment variables or a secret store over committing keys in JSON files.

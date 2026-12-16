@@ -158,7 +158,7 @@ jobs:
         run: dotnet restore ${{ matrix.package.path }}
 
       - name: Build
-        run: dotnet build ${{ matrix.package.path }} -c Release --no-restore
+        run: dotnet build ${{ matrix.package.path }} -c Release --no-incremental
 
       - name: Pack
         run: dotnet pack ${{ matrix.package.path }} -c Release -o artifacts --no-build
