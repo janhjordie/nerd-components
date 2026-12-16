@@ -16,6 +16,13 @@
     </PackageReference>
   </ItemGroup>
 
+  <!-- Solution rebuild order can compile this project before Analyzers (CS0006 on full sln rebuild). -->
+  <Target Name="BuildDesignTokensAnalyzersForCompile" BeforeTargets="BeforeBuild">
+    <MSBuild Projects="..\..\src\TheNerdCollective.MudComponents.DesignTokens.Analyzers\TheNerdCollective.MudComponents.DesignTokens.Analyzers.csproj"
+             Targets="Build"
+             Properties="Configuration=$(Configuration)" />
+  </Target>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\TheNerdCollective.Brand.Acme\TheNerdCollective.Brand.Acme.csproj" />
     <ProjectReference Include="..\..\src\TheNerdCollective.Brand.Demo\TheNerdCollective.Brand.Demo.csproj" />

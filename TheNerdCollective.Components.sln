@@ -56,6 +56,9 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TheNerdCollective.MudComponents.ResponsiveTypography", "src\TheNerdCollective.MudComponents.ResponsiveTypography\TheNerdCollective.MudComponents.ResponsiveTypography.csproj", "{88FFB858-3BBD-45EE-8C55-A3A533F81521}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TheNerdCollective.MudComponents.DesignTokens.Tests", "tests\TheNerdCollective.MudComponents.DesignTokens.Tests\TheNerdCollective.MudComponents.DesignTokens.Tests.csproj", "{AB0458E7-9B1B-4E4E-91DB-629C05128DB9}"
+	ProjectSection(ProjectDependencies) = postProject
+		{848B8AE8-6E36-48BA-9EDB-2998BE621D53} = {848B8AE8-6E36-48BA-9EDB-2998BE621D53}
+	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TheNerdCollective.MudComponents.ResponsiveTypography.Tests", "tests\TheNerdCollective.MudComponents.ResponsiveTypography.Tests\TheNerdCollective.MudComponents.ResponsiveTypography.Tests.csproj", "{66DD2781-DAAD-4416-997B-D2868D988706}"
 EndProject
