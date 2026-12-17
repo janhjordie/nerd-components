@@ -1,0 +1,9 @@
+{
+  "mudblazorVersion": "9.16.0",
+  "nugetPackage": "MudBlazor",
+  "githubTag": "v9.16.0",
+  "githubCommit": "pending-harvest",
+  "analysisDate": "2026-12-15",
+  "agentRunId": "mud-9.16.0-monorepo-sync",
+  "notes": "Aligned NerdDesignTokenOptions with monorepo MudBlazor 9.16.0 package pins; reference copied from 9.15.0 until full harvest."
+}
