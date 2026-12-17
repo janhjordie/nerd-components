@@ -8,7 +8,7 @@
     <ToolCommandName>tnc-mollie</ToolCommandName>
     <AssemblyName>tnc-mollie</AssemblyName>
     <PackageId>TheNerdCollective.Cli.Mollie</PackageId>
-    <Version>0.1.1</Version>
+    <Version>0.2.0</Version>
     <Authors>The Nerd Collective</Authors>
     <Description>Mollie Payments API CLI and local payment-template catalog.</Description>
     <PackageTags>mollie;payments;cli;tool</PackageTags>
@@ -21,7 +21,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.CommandLine" Version="2.0.12" />
+    <PackageReference Include="System.CommandLine" Version="3.0.1" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.1" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />

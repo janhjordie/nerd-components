@@ -60,7 +60,7 @@ CsvHelpers.WriteToFile("output.csv", records);
 
 ## Dependencies
 
-- **CsvHelper** 33.0.1
+- **CsvHelper** 33.1.0
 - **Newtonsoft.Json** 13.0.3
 - **.NET** 10.0+
 
