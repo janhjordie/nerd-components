@@ -6,12 +6,12 @@
 @inject ISnackbar Snackbar
 @inject IServiceProvider Services
 
-<section class="nerd-feature-ideas" data-testid="nerd-feature-ideas-board">
+<section class="nerd-feature-ideas" data-testid="feature-ideas-board">
     <header class="nerd-feature-ideas__header mb-4">
-        <MudText Typo="Typo.h4" data-testid="nerd-feature-ideas-title">@Title</MudText>
+        <MudText Typo="Typo.h4" data-testid="feature-ideas-title">@Title</MudText>
         @if (!string.IsNullOrWhiteSpace(Lead))
         {
-            <MudText Typo="Typo.body1" Class="mt-1" data-testid="nerd-feature-ideas-lead">@Lead</MudText>
+            <MudText Typo="Typo.body1" Class="mt-1" data-testid="feature-ideas-lead">@Lead</MudText>
         }
     </header>
 
@@ -24,8 +24,8 @@
                       AdornmentIcon="@Icons.Material.Filled.Search"
                       Immediate="true"
                       Class="flex-grow-1"
-                      data-testid="nerd-feature-ideas-search" />
-        <div data-testid="nerd-feature-ideas-sort">
+                      data-testid="feature-ideas-search" />
+        <div data-testid="feature-ideas-sort">
             <MudSelect T="FeatureIdeaSort"
                        @bind-Value="_sort"
                        @bind-Value:after="ReloadAsync"
@@ -40,14 +40,14 @@
                    Color="Color.Primary"
                    StartIcon="@Icons.Material.Filled.Lightbulb"
                    OnClick="OnSuggestClickedAsync"
-                   data-testid="nerd-feature-ideas-suggest">
+                   data-testid="feature-ideas-suggest">
             @SuggestLabel
         </MudButton>
     </div>
 
     @if (_isAuthenticated && !string.IsNullOrWhiteSpace(LoginHint))
     {
-        <MudAlert Severity="Severity.Info" Dense="true" Class="mb-4" data-testid="nerd-feature-ideas-login-hint">
+        <MudAlert Severity="Severity.Info" Dense="true" Class="mb-4" data-testid="feature-ideas-login-hint">
             @LoginHint
             @if (!string.IsNullOrWhiteSpace(LoginUrl))
             {
@@ -58,7 +58,7 @@
 
     @if (_isAuthenticated && MaxVotesPerUser is int maxVotes)
     {
-        <MudAlert Severity="Severity.Info" Dense="true" Class="mb-4" data-testid="nerd-feature-ideas-vote-budget">
+        <MudAlert Severity="Severity.Info" Dense="true" Class="mb-4" data-testid="feature-ideas-vote-budget">
             @FormatVotesBudget(_votesUsed, maxVotes)
         </MudAlert>
     }
@@ -70,7 +70,7 @@
                     SelectionMode="SelectionMode.SingleSelection"
                     SelectedValue="@_filterMode"
                     SelectedValueChanged="OnFilterModeChanged"
-                    data-testid="nerd-feature-ideas-filter">
+                    data-testid="feature-ideas-filter">
             <MudChip T="string" Value="@FilterAll">@AllIdeasFilterLabel</MudChip>
             <MudChip T="string" Value="@FilterMyVotes">@MyVotesFilterLabel</MudChip>
         </MudChipSet>
@@ -78,7 +78,7 @@
 
     @if (_showSubmit)
     {
-        <MudPaper Class="pa-4 mb-4" Outlined="true" data-testid="nerd-feature-ideas-submit">
+        <MudPaper Class="pa-4 mb-4" Outlined="true" data-testid="feature-ideas-submit">
             <MudText Typo="Typo.h6" Class="mb-2">@SuggestLabel</MudText>
             <MudForm @ref="_form" @bind-IsValid="_formValid">
                 <MudTextField T="string"
@@ -92,7 +92,7 @@
                               Immediate="true"
                               Validation="@(new Func<string, string?>(ValidateTitle))"
                               Class="mb-2"
-                              data-testid="nerd-feature-ideas-title-input" />
+                              data-testid="feature-ideas-title-input" />
                 <MudTextField T="string"
                               @bind-Value="_newDescription"
                               @bind-Value:after="OnDescriptionChanged"
@@ -105,7 +105,7 @@
                               Immediate="true"
                               Validation="@(new Func<string, string?>(ValidateDescription))"
                               Class="mb-3"
-                              data-testid="nerd-feature-ideas-description-input" />
+                              data-testid="feature-ideas-description-input" />
             </MudForm>
             @if (_captchaEnabled)
             {
@@ -125,7 +125,7 @@
                 <MudAlert Severity="Severity.Warning"
                           Dense="true"
                           Class="mb-3"
-                          data-testid="nerd-feature-ideas-submit-error">
+                          data-testid="feature-ideas-submit-error">
                     @_submitError
                 </MudAlert>
             }
@@ -134,7 +134,7 @@
                            Color="Color.Primary"
                            Disabled="@(!CanSubmit)"
                            OnClick="SubmitIdeaAsync"
-                           data-testid="nerd-feature-ideas-submit-button">
+                           data-testid="feature-ideas-submit-button">
                     @SubmitLabel
                 </MudButton>
                 <MudButton Variant="Variant.Text" OnClick="CancelSubmit">@CancelLabel</MudButton>
@@ -144,17 +144,17 @@
 
     @if (_loading)
     {
-        <MudProgressLinear Indeterminate="true" Class="mb-4" data-testid="nerd-feature-ideas-loading" />
+        <MudProgressLinear Indeterminate="true" Class="mb-4" data-testid="feature-ideas-loading" />
     }
     else if (!DisplayedIdeas.Any())
     {
-        <MudText Typo="Typo.body2" data-testid="nerd-feature-ideas-empty">
+        <MudText Typo="Typo.body2" data-testid="feature-ideas-empty">
             @EmptyStateLabel
         </MudText>
     }
     else
     {
-        <MudStack Spacing="2" data-testid="nerd-feature-ideas-list">
+        <MudStack Spacing="2" data-testid="feature-ideas-list">
             @foreach (var idea in DisplayedIdeas)
             {
                 <NerdFeatureIdeaCard Idea="idea"

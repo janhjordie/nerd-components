@@ -8,14 +8,14 @@
 @inject AuthenticationStateProvider AuthStateProvider
 @inject IFeatureFeedbackAdminAccess AdminAccess
 
-<div class="pa-4" data-testid="nerd-feature-ideas-admin-page">
+<div class="pa-4" data-testid="feature-ideas-admin-page">
     @if (_loading)
     {
         <MudProgressLinear Indeterminate="true" />
     }
     else if (!_allowed)
     {
-        <MudAlert Severity="Severity.Error" data-testid="nerd-feature-ideas-admin-forbidden">
+        <MudAlert Severity="Severity.Error" data-testid="feature-ideas-admin-forbidden">
             You do not have permission to administer feature ideas.
         </MudAlert>
     }

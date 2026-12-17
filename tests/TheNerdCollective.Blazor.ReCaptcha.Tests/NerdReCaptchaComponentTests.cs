@@ -14,7 +14,7 @@ public sealed class NerdReCaptchaComponentTests
         using var context = CreateContext();
         var cut = context.Render<NerdReCaptcha>();
 
-        Assert.NotNull(cut.Find("[data-testid=nerd-recaptcha-enterprise]"));
+        Assert.NotNull(cut.Find("[data-testid=feature-recaptcha-enterprise]"));
 
         await cut.InvokeAsync(() => cut.Instance.SetParametersAsync(ParameterView.FromDictionary(
             new Dictionary<string, object?>
@@ -22,8 +22,8 @@ public sealed class NerdReCaptchaComponentTests
                 [nameof(NerdReCaptcha.UseSimpleFallback)] = true
             })));
 
-        Assert.NotNull(cut.Find("[data-testid=nerd-recaptcha-simple]"));
-        Assert.DoesNotContain("data-testid=\"nerd-recaptcha-enterprise\"", cut.Markup);
+        Assert.NotNull(cut.Find("[data-testid=feature-recaptcha-simple]"));
+        Assert.DoesNotContain("data-testid=\"feature-recaptcha-enterprise\"", cut.Markup);
         Assert.DoesNotContain("Google reCAPTCHA kunne ikke bruges", cut.Markup);
         Assert.Contains("Ny opgave", cut.Markup);
     }
@@ -34,7 +34,7 @@ public sealed class NerdReCaptchaComponentTests
         using var context = CreateContext();
         var cut = context.Render<NerdReCaptcha>(parameters => parameters
             .Add(component => component.UseSimpleFallback, true));
-        cut.Find("[data-testid=nerd-recaptcha-simple-answer]").Input("7");
+        cut.Find("[data-testid=feature-recaptcha-simple-answer]").Input("7");
 
         var token = await cut.InvokeAsync(cut.Instance.GenerateTokenAsync);
 

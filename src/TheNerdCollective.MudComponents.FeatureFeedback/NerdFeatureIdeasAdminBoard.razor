@@ -4,8 +4,8 @@
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
 
-<section class="nerd-feature-ideas-admin" data-testid="nerd-feature-ideas-admin">
-    <MudText Typo="Typo.h4" Class="mb-2" data-testid="nerd-feature-ideas-admin-title">@Title</MudText>
+<section class="nerd-feature-ideas-admin" data-testid="feature-ideas-admin">
+    <MudText Typo="Typo.h4" Class="mb-2" data-testid="feature-ideas-admin-title">@Title</MudText>
     @if (!string.IsNullOrWhiteSpace(Lead))
     {
         <MudText Typo="Typo.body2" Class="mb-4 mud-text-secondary">@Lead</MudText>
@@ -17,7 +17,7 @@
                   Variant="Variant.Outlined"
                   Class="mb-4"
                   Immediate="true"
-                  data-testid="nerd-feature-ideas-admin-search" />
+                  data-testid="feature-ideas-admin-search" />
 
     @if (_loading)
     {
@@ -29,7 +29,7 @@
     }
     else
     {
-        <MudTable Items="_ideas" Hover="true" Dense="true" Breakpoint="Breakpoint.Sm" data-testid="nerd-feature-ideas-admin-table">
+        <MudTable Items="_ideas" Hover="true" Dense="true" Breakpoint="Breakpoint.Sm" data-testid="feature-ideas-admin-table">
             <HeaderContent>
                 <MudTh>Votes</MudTh>
                 <MudTh>Idea</MudTh>
@@ -64,7 +64,7 @@
                                    ValueChanged="status => OnStatusChangedAsync(context, status)"
                                    Dense="true"
                                    Variant="Variant.Outlined"
-                                   data-testid="nerd-feature-ideas-admin-status">
+                                   data-testid="feature-ideas-admin-status">
                             @foreach (var status in ActiveStatuses)
                             {
                                 <MudSelectItem Value="@status">@status</MudSelectItem>
@@ -79,7 +79,7 @@
                                    Variant="Variant.Outlined"
                                    Editable="true"
                                    Disabled="@(context.Status == FeatureIdeaStatus.Deleted)"
-                                   data-testid="nerd-feature-ideas-admin-planned" />
+                                   data-testid="feature-ideas-admin-planned" />
                 </MudTd>
                 <MudTd>
                     <MudStack Row="true" Spacing="1" Class="flex-wrap">
@@ -89,14 +89,14 @@
                                        Variant="Variant.Outlined"
                                        Color="Color.Primary"
                                        OnClick="() => RestoreAsync(context)"
-                                       data-testid="nerd-feature-ideas-admin-restore">
+                                       data-testid="feature-ideas-admin-restore">
                                 Restore
                             </MudButton>
                             <MudButton Size="Size.Small"
                                        Variant="Variant.Filled"
                                        Color="Color.Primary"
                                        OnClick="() => HardDeleteAsync(context)"
-                                       data-testid="nerd-feature-ideas-admin-hard-delete">
+                                       data-testid="feature-ideas-admin-hard-delete">
                                 Hard delete
                             </MudButton>
                         }
@@ -106,21 +106,21 @@
                                        Variant="Variant.Text"
                                        Color="Color.Primary"
                                        OnClick="() => MarkDoneAsync(context)"
-                                       data-testid="nerd-feature-ideas-admin-done">
+                                       data-testid="feature-ideas-admin-done">
                                 Mark done
                             </MudButton>
                             <MudButton Size="Size.Small"
                                        Variant="Variant.Outlined"
                                        Color="Color.Primary"
                                        OnClick="() => SoftDeleteAsync(context)"
-                                       data-testid="nerd-feature-ideas-admin-soft-delete">
+                                       data-testid="feature-ideas-admin-soft-delete">
                                 Soft delete
                             </MudButton>
                             <MudButton Size="Size.Small"
                                        Variant="Variant.Filled"
                                        Color="Color.Primary"
                                        OnClick="() => HardDeleteAsync(context)"
-                                       data-testid="nerd-feature-ideas-admin-hard-delete">
+                                       data-testid="feature-ideas-admin-hard-delete">
                                 Hard delete
                             </MudButton>
                         }

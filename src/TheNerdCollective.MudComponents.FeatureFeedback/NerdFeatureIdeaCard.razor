@@ -3,7 +3,7 @@
 
 <MudPaper Class="pa-3 d-flex gap-3 align-start nerd-feature-idea-card"
           Outlined="true"
-          data-testid="nerd-feature-idea-card"
+          data-testid="feature-idea-card"
           data-idea-id="@Idea.Id">
     <div class="nerd-feature-idea-card__vote d-flex flex-column align-center">
         <MudIconButton Icon="@(Idea.VotedByCurrentUser ? Icons.Material.Filled.ThumbUp : Icons.Material.Outlined.ThumbUp)"
@@ -12,27 +12,27 @@
                        aria-label="@VoteActionLabel"
                        Disabled="@DisableVoting"
                        OnClick="() => OnToggleVote.InvokeAsync(Idea)"
-                       data-testid="nerd-feature-idea-vote" />
-        <MudText Typo="Typo.subtitle1" data-testid="nerd-feature-idea-votes">@Idea.VoteCount</MudText>
+                       data-testid="feature-idea-vote" />
+        <MudText Typo="Typo.subtitle1" data-testid="feature-idea-votes">@Idea.VoteCount</MudText>
     </div>
     <div class="flex-grow-1">
         <div class="d-flex flex-wrap gap-2 align-center mb-1">
-            <MudText Typo="Typo.h6" data-testid="nerd-feature-idea-title">@Idea.Title</MudText>
+            <MudText Typo="Typo.h6" data-testid="feature-idea-title">@Idea.Title</MudText>
             @if (Idea.VotedByCurrentUser && !string.IsNullOrWhiteSpace(VotedBadgeLabel))
             {
-                <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Filled" data-testid="nerd-feature-idea-voted-badge">
+                <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Filled" data-testid="feature-idea-voted-badge">
                     @VotedBadgeLabel
                 </MudChip>
             }
-            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" data-testid="nerd-feature-idea-status">@Idea.Status</MudChip>
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" data-testid="feature-idea-status">@Idea.Status</MudChip>
             @if (Idea.PlannedReleaseDate is { } planned)
             {
-                <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Filled" data-testid="nerd-feature-idea-planned">
+                <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Filled" data-testid="feature-idea-planned">
                     @PlannedLabel @planned.ToString("yyyy-MM-dd")
                 </MudChip>
             }
         </div>
-        <MudText Typo="Typo.body2" data-testid="nerd-feature-idea-description">@Idea.Description</MudText>
+        <MudText Typo="Typo.body2" data-testid="feature-idea-description">@Idea.Description</MudText>
         <MudText Typo="Typo.caption" Class="mt-2 mud-text-secondary">
             @Idea.AuthorDisplayName · @Idea.CreatedAtUtc.ToLocalTime().ToString("d")
         </MudText>

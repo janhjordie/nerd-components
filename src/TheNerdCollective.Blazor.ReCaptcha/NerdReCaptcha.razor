@@ -5,41 +5,41 @@
 @inject ILogger<NerdReCaptcha> Logger
 @implements IAsyncDisposable
 
-<div class="nerd-recaptcha" data-testid="nerd-recaptcha" data-mode="@Mode.ToString().ToLowerInvariant()">
+<div class="nerd-recaptcha" data-testid="feature-recaptcha" data-mode="@Mode.ToString().ToLowerInvariant()">
     @if (Mode == NerdReCaptchaMode.GoogleV2 && !_useSimpleFallback)
     {
-        <div @ref="_widgetHost" class="nerd-recaptcha-google" data-testid="nerd-recaptcha-google"></div>
+        <div @ref="_widgetHost" class="nerd-recaptcha-google" data-testid="feature-recaptcha-google"></div>
         <button type="button"
                 class="nerd-recaptcha__fallback-button"
                 @onclick="ActivateSimpleFallbackAsync"
-                data-testid="nerd-recaptcha-use-simple-fallback">
+                data-testid="feature-recaptcha-use-simple-fallback">
             Brug regneopgaven i stedet
         </button>
         @if (!string.IsNullOrWhiteSpace(DisplayError))
         {
-            <div class="nerd-recaptcha__error" role="alert" data-testid="nerd-recaptcha-error">@DisplayError</div>
+            <div class="nerd-recaptcha__error" role="alert" data-testid="feature-recaptcha-error">@DisplayError</div>
         }
     }
     else if (Mode == NerdReCaptchaMode.GoogleEnterprise && !_useSimpleFallback)
     {
         <div @ref="_widgetHost"
              class="nerd-recaptcha-enterprise"
-             data-testid="nerd-recaptcha-enterprise"
+             data-testid="feature-recaptcha-enterprise"
              aria-live="polite"></div>
         <button type="button"
                 class="nerd-recaptcha__fallback-button"
                 @onclick="ActivateSimpleFallbackAsync"
-                data-testid="nerd-recaptcha-use-simple-fallback">
+                data-testid="feature-recaptcha-use-simple-fallback">
             Brug regneopgaven i stedet
         </button>
         @if (!string.IsNullOrWhiteSpace(DisplayError))
         {
-            <div class="nerd-recaptcha__error" role="alert" data-testid="nerd-recaptcha-error">@DisplayError</div>
+            <div class="nerd-recaptcha__error" role="alert" data-testid="feature-recaptcha-error">@DisplayError</div>
         }
     }
     else if (_challenge is not null)
     {
-        <div class="nerd-recaptcha-simple" data-testid="nerd-recaptcha-simple">
+        <div class="nerd-recaptcha-simple" data-testid="feature-recaptcha-simple">
             <div class="nerd-recaptcha-simple__header">
                 <div class="nerd-recaptcha-simple__identity">
                     <span class="nerd-recaptcha-simple__avatar" aria-hidden="true">✓</span>
@@ -55,7 +55,7 @@
                         class="nerd-recaptcha-simple__refresh"
                         @onclick="RefreshSimpleChallengeAsync"
                         aria-label="@RefreshLabel"
-                        data-testid="nerd-recaptcha-simple-refresh">
+                        data-testid="feature-recaptcha-simple-refresh">
                     <span aria-hidden="true">↻</span>
                     @RefreshLabel
                 </button>
@@ -65,7 +65,7 @@
 
             <div class="nerd-recaptcha-simple__challenge">
                 <div class="nerd-recaptcha-simple__label">@ChallengeLabel</div>
-                <div class="nerd-recaptcha-simple__prompt" data-testid="nerd-recaptcha-simple-prompt">@_challenge.Prompt</div>
+                <div class="nerd-recaptcha-simple__prompt" data-testid="feature-recaptcha-simple-prompt">@_challenge.Prompt</div>
                 <label class="nerd-recaptcha-simple__input-label" for="@AnswerInputId">@AnswerLabel</label>
                 <input id="@AnswerInputId"
                        class="nerd-recaptcha-simple__input"
@@ -73,12 +73,12 @@
                        @oninput="OnAnswerInputChanged"
                        inputmode="numeric"
                        autocomplete="off"
-                       data-testid="nerd-recaptcha-simple-answer" />
+                       data-testid="feature-recaptcha-simple-answer" />
             </div>
 
             @if (!string.IsNullOrWhiteSpace(ErrorMessage))
             {
-                <div class="nerd-recaptcha__error" role="alert" data-testid="nerd-recaptcha-error">@ErrorMessage</div>
+                <div class="nerd-recaptcha__error" role="alert" data-testid="feature-recaptcha-error">@ErrorMessage</div>
             }
         </div>
     }
