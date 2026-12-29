@@ -39,18 +39,21 @@ public static class ServiceCollectionExtensions
             sp));
         services
             .AddHttpClient<GeminiService>()
-            .AddPolicyHandler(GetRetryPolicy());
+            .AddPolicyHandler(GetRetryPolicy())
+            .AddTypedClient((http, sp) => new GeminiService(
+                http,
+                sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<GeminiOptions>>(),
+                sp.GetRequiredService<IGeminiApiKeyProvider>(),
+                sp.GetService<IGeminiCallObserver>()));
 
         return services;
     }
 
-    private static IAsyncPolicy<HttpResponseMessage> GetRetryPolicy()
-    {
-        return HttpPolicyExtensions
+    private static IAsyncPolicy<HttpResponseMessage> GetRetryPolicy() =>
+        HttpPolicyExtensions
             .HandleTransientHttpError()
             .OrResult(response => response.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
             .WaitAndRetryAsync(
                 retryCount: 3,
                 sleepDurationProvider: retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)));
-    }
 }
